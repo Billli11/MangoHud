@@ -50,6 +50,7 @@ public:
     std::atomic<float> fps_limit{0};
     std::atomic<uint32_t> refresh_ns{7'000'000};
     int64_t renderMinor = -1;
+    std::string pApplicationName;
     std::string pEngineName;
     std::string vulkanDriver;
     std::string gpuName;

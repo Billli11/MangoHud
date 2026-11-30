@@ -223,6 +223,7 @@ void Metrics::update_client() {
             auto& app_stats = client->stats_for(SampleType::App);
             auto& hud_stats = client->stats_for(SampleType::Hud);
 
+            metrics["APPLICATION_NAME"] = {client->pApplicationName};
             metrics["ENGINE_NAME"] = {engine_name(client->pEngineName)};
             metrics["VULKAN_DRIVER"] = {client->vulkanDriver};
             metrics["HDR"] = {client->hdr.status()};
