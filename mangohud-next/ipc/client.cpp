@@ -184,6 +184,7 @@ int Client::on_connect(sd_bus_message* m, void* userdata, sd_bus_error* ret_erro
         return 0;
     }
 
+    const char* application_name = "";
     const char* engine = "";
     const char* vulkan_driver = "";
     const char* gpu_name = "";
@@ -193,13 +194,14 @@ int Client::on_connect(sd_bus_message* m, void* userdata, sd_bus_error* ret_erro
     int32_t raw_api = 0;
     int gamescope_session = 0;
     int wayland_surface = 0;
-    r = sd_bus_message_read(m, "sxiisssbb", &engine, &render_minor, &buffer_size, &raw_api,
+    r = sd_bus_message_read(m, "ssxiisssbb", &application_name, &engine, &render_minor, &buffer_size, &raw_api,
                             &vulkan_driver, &gpu_name, &wayland_display, &gamescope_session, &wayland_surface);
     if (r < 0) {
         SPDLOG_ERROR("on_connect read(sxiisssbb) {} ({})", r, strerror(-r));
         self->set_dead();
         return false;
     }
+    self->pApplicationName = application_name;
     self->pEngineName = engine;
     self->vulkanDriver = vulkan_driver;
     self->gpuName = gpu_name;

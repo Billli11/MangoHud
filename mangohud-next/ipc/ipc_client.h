@@ -51,6 +51,7 @@ public:
     std::atomic<uint32_t> refresh_ns{7'000'000};
     struct ClientInfo {
         int64_t renderMinor = -1;
+        std::string pApplicationName;
         std::string engineName;
         std::string vulkanDriver;
         std::string gpuName;

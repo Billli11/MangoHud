@@ -378,8 +378,9 @@ bool IPCClient::on_connect() {
 
         r = sd_bus_message_append(
             msg,
-            "tsxiisssbb",
+            "tssxiisssbb",
             abi_hash,
+            info.pApplicationName.c_str(),
             info.engineName.c_str(),
             info.renderMinor,
             (buffer_size),

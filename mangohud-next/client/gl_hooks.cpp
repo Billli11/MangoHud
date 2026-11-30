@@ -126,6 +126,7 @@ static void register_egl_surface(EGLDisplay dpy, EGLSurface surf, void* native_w
         EGL egl;
         auto info = ipc->get_client_info();
         info.renderMinor = egl.renderer(dpy);
+        info.pApplicationName = "";
         info.engineName = "OpenGL";
         ipc->set_client_info(std::move(info));
         wayland = std::make_unique<Wayland>(ipc);
@@ -165,6 +166,7 @@ static void mangohud(Display *dpy = nullptr, GLXDrawable drawable = 0) {
     }
     if (ipc->layer_output()) {
         auto info = ipc->get_client_info();
+        info.pApplicationName = "";
         info.engineName = "OpenGL";
         ipc->set_client_info(std::move(info));
         ipc->start(4);

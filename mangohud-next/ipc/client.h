@@ -165,6 +165,7 @@ public:
     std::mutex m;
     std::vector<SampleStats> samples{static_cast<size_t>(SampleType::Count)};
     std::string name;
+    std::string pApplicationName;
     std::string pEngineName;
     std::string vulkanDriver;
     std::string gpuName;

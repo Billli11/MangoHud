@@ -241,6 +241,7 @@ private:
     std::unique_ptr<GLX> glx;
     std::unique_ptr<EGL> egl;
     Fdinfo fdinfo;
+    std::string pApplicationName = "";
     std::string pEngineName = "OpenGL";
     uint32_t w = 0;
     uint32_t h = 0;

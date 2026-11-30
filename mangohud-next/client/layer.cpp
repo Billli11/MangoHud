@@ -15,6 +15,7 @@
 #include "wayland_color.h"
 
 
+static char applicationName[VK_MAX_DESCRIPTION_SIZE]{'\0'};
 static char pendingEngineName[VK_MAX_DESCRIPTION_SIZE]{'\0'};
 std::unique_ptr<Layer> layer;
 static std::unique_ptr<Wayland> wayland;
@@ -132,8 +133,12 @@ public:
         const VkAllocationCallbacks*    pAllocator,
         VkInstance*                     pInstance)
     {
-        if (pCreateInfo && pCreateInfo->pApplicationInfo && pCreateInfo->pApplicationInfo->pEngineName)
-            std::snprintf(pendingEngineName, sizeof(pendingEngineName), "%s", pCreateInfo->pApplicationInfo->pEngineName);
+        if (pCreateInfo && pCreateInfo->pApplicationInfo) {
+            if (pCreateInfo->pApplicationInfo->pApplicationName)
+                std::snprintf(applicationName, sizeof(applicationName), "%s", pCreateInfo->pApplicationInfo->pApplicationName);
+            if (pCreateInfo->pApplicationInfo->pEngineName)
+                std::snprintf(pendingEngineName, sizeof(pendingEngineName), "%s", pCreateInfo->pApplicationInfo->pEngineName);
+        }
 
         std::vector<const char*> exts;
         exts.reserve((pCreateInfo ? pCreateInfo->enabledExtensionCount : 0) + 8);
@@ -290,6 +295,7 @@ public:
 
         if (!layer) layer = std::make_unique<Layer>();
         auto info = layer->ipc->get_client_info();
+        info.pApplicationName = applicationName;
         info.engineName = pendingEngineName;
 
         if (info.renderMinor < 0 || info.vulkanDriver.empty()) {
