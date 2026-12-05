@@ -1,0 +1,21 @@
+[Desktop Entry]
+Name=Mangohudctl Next
+Comment=Control Mangohud-next over D-Bus
+Type=Application
+Categories=Utility
+Icon=@icon_name@
+Actions=ToggleHUD;HideHUD;ShowHUD;
+TryExec=mangohud-next
+Exec=mangohud-next toggle_hud
+StartupNotify=false
+Terminal=false
+
+[Desktop Action ToggleHUD]
+Name=Toggle HUD Display
+Exec=mangohud-next toggle_hud
+[Desktop Action HideHUD]
+Name=Hide HUD Display
+Exec=mangohud-next hide_hud
+[Desktop Action ShowHUD]
+Name=Show HUD Display
+Exec=mangohud-next show_hud
