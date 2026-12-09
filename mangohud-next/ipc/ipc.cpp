@@ -254,6 +254,55 @@ int IPCServer::on_toggle_hud(sd_bus_message *m, void *userdata, sd_bus_error *) 
     return sd_bus_reply_method_return(m, "b", static_cast<int>(!previous));
 }
 
+int IPCServer::on_next_fps_limit(sd_bus_message *m, void *userdata, sd_bus_error *) {
+    auto *self = static_cast<IPCServer *>(userdata);
+    self->record_server_request();
+    int fps_limits_index = 0;
+    int fps_limits_size = self->server->config->get<std::vector<double>>("fps_limits").size();
+    for (const auto& client : snapshot(self->clients, self->clients_mtx)) {
+        fps_limits_index = client->fps_limits_index + 1;
+        if ( fps_limits_index >= fps_limits_size )
+            fps_limits_index = 0;
+        client->fps_limits_index = fps_limits_index;
+        client->send_fps_limit();
+    };
+    return sd_bus_reply_method_return(m, "i", fps_limits_index);
+}
+
+int IPCServer::on_previous_fps_limit(sd_bus_message *m, void *userdata, sd_bus_error *) {
+    auto *self = static_cast<IPCServer *>(userdata);
+    self->record_server_request();
+    int fps_limits_index = 0;
+    int fps_limits_size = self->server->config->get<std::vector<double>>("fps_limits").size();
+    for (const auto& client : snapshot(self->clients, self->clients_mtx)) {
+        fps_limits_index = client->fps_limits_index - 1;
+        if ( fps_limits_index < 0 )
+            fps_limits_index = fps_limits_size - 1;
+        client->fps_limits_index = fps_limits_index;
+        client->send_fps_limit();
+    };
+    return sd_bus_reply_method_return(m, "i", fps_limits_index);
+}
+
+int IPCServer::on_set_fps_limit(sd_bus_message *m, void *userdata, sd_bus_error *) {
+    auto *self = static_cast<IPCServer *>(userdata);
+    self->record_server_request();
+    int fps_limits_index = 0;
+    int r = sd_bus_message_read(m, "i", &fps_limits_index);
+    if (r <= 0)
+        return r < 0 ? r : -EINVAL;
+    int fps_limits_size = self->server->config->get<std::vector<double>>("fps_limits").size();
+    if ( fps_limits_index >= fps_limits_size ) {
+        SPDLOG_ERROR("fps limit is too small for index: {}", fps_limits_size);
+        return 0;
+    };
+    for (const auto& client : snapshot(self->clients, self->clients_mtx)) {
+        client->fps_limits_index = fps_limits_index;
+        client->send_fps_limit();
+    };
+    return sd_bus_reply_method_return(m, "");
+}
+
 void IPCServer::dbus_thread() {
     static const sd_bus_vtable vtable[] = {
         SD_BUS_VTABLE_START(0),
@@ -264,6 +313,9 @@ void IPCServer::dbus_thread() {
         SD_BUS_METHOD("set_option", "ss", "", IPCServer::on_set_option, SD_BUS_VTABLE_UNPRIVILEGED),
         SD_BUS_METHOD("hide_hud", "b", "", IPCServer::on_hide_hud, SD_BUS_VTABLE_UNPRIVILEGED),
         SD_BUS_METHOD("toggle_hud", "", "b", IPCServer::on_toggle_hud, SD_BUS_VTABLE_UNPRIVILEGED),
+        SD_BUS_METHOD("next_fps_limit", "", "i", IPCServer::on_next_fps_limit, SD_BUS_VTABLE_UNPRIVILEGED),
+        SD_BUS_METHOD("previous_fps_limit", "", "i", IPCServer::on_previous_fps_limit, SD_BUS_VTABLE_UNPRIVILEGED),
+        SD_BUS_METHOD("set_fps_limit", "i", "", IPCServer::on_set_fps_limit, SD_BUS_VTABLE_UNPRIVILEGED),
         SD_BUS_VTABLE_END
     };
 

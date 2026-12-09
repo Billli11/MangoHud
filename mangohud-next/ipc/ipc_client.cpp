@@ -184,6 +184,10 @@ void IPCClient::disconnect_bus() {
         sd_bus_slot_unref(frame_slot);
         frame_slot = nullptr;
     }
+    if (fps_limit_slot) {
+        sd_bus_slot_unref(fps_limit_slot);
+        fps_limit_slot = nullptr;
+    }
     if (incompatible_slot) {
         sd_bus_slot_unref(incompatible_slot);
         incompatible_slot = nullptr;
@@ -259,6 +263,19 @@ bool IPCClient::connect_bus() {
         "member='frame_ready'";
 
     r = sd_bus_add_match(b, &frame_slot, match_frame.c_str(), &IPCClient::on_frame, this);
+    if (r < 0) {
+        SPDLOG_ERROR("frame config: {} ({})", r, strerror(-r));
+        sd_bus_unref(b);
+        return false;
+    }
+
+    std::string match_fps =
+        "type='signal',"
+        "path='" + std::string(kObjPath) + "',"
+        "interface='" + std::string(kIface) + "',"
+        "member='fps_limit'";
+
+    r = sd_bus_add_match(b, &fps_limit_slot, match_fps.c_str(), &IPCClient::on_fps_limit, this);
     if (r < 0) {
         SPDLOG_ERROR("frame config: {} ({})", r, strerror(-r));
         sd_bus_unref(b);
@@ -745,6 +762,23 @@ int IPCClient::on_frame(sd_bus_message* m, void* userdata, sd_bus_error*) {
             return 0;
         }
         self->frame_queue.push_back(std::move(frame));
+    }
+    return 0;
+}
+
+int IPCClient::on_fps_limit(sd_bus_message* m, void* userdata, sd_bus_error*) {
+    auto* self = static_cast<IPCClient*>(userdata);
+
+    double fps_limit = 0;
+    int r = sd_bus_message_read(m, "d", &fps_limit);
+    if (r <= 0) {
+        SPDLOG_ERROR("sd_bus_message_read {} ({})", r, strerror(-r));
+        return r;
+    };
+    {
+        std::lock_guard lock(self->m);
+        self->fps_limit = fps_limit;
+        SPDLOG_DEBUG("fps_limit: {}", fps_limit);
     }
     return 0;
 }

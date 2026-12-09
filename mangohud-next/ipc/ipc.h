@@ -60,4 +60,7 @@ private:
     static int on_set_option(sd_bus_message *m, void *userdata, sd_bus_error*);
     static int on_hide_hud(sd_bus_message *m, void *userdata, sd_bus_error*);
     static int on_toggle_hud(sd_bus_message *m, void *userdata, sd_bus_error*);
+    static int on_next_fps_limit(sd_bus_message *m, void *userdata, sd_bus_error*);
+    static int on_previous_fps_limit(sd_bus_message *m, void *userdata, sd_bus_error*);
+    static int on_set_fps_limit(sd_bus_message *m, void *userdata, sd_bus_error*);
 };

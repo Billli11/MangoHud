@@ -164,8 +164,8 @@ private:
         return names;
     }
 
-    enum Type { Int, Double, Bool, String, StringList };
-    using Value = std::variant<int, double, bool, std::string, std::vector<std::string>>;
+    enum Type { Int, Double, DoubleList, Bool, String, StringList };
+    using Value = std::variant<int, double, bool, std::string, std::vector<std::string>, std::vector<double>>;
     using ValueMap = std::unordered_map<std::string, Value>;
     std::string config_path;
     ValueMap options_;
@@ -181,6 +181,7 @@ private:
         {"font", Spec{String, std::string("default")}},
         {"font_size", Spec{Int, 24}},
         {"fps_limit", Spec{Double, 0.0}},
+        {"fps_limits", Spec{DoubleList, std::vector<double>{}}},
         {"no_display", Spec{Bool, false}},
         {"output", Spec{String, std::string("app")}},
         {"remember_focus", Spec{Bool, false}},
@@ -221,6 +222,8 @@ private:
                 return std::nullopt;
             return Value{std::move(*names)};
         }
+        case DoubleList:
+            return n.as<std::vector<double>>();
         }
         SPDLOG_ERROR("unhandled config type: {}", static_cast<int>(spec.type));
         return std::nullopt;

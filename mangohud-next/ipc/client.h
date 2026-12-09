@@ -170,6 +170,7 @@ public:
     std::string gpuName;
     uint32_t resolutionWidth = 0;
     uint32_t resolutionHeight = 0;
+    int32_t fps_limits_index = 0;
     HDR hdr;
     std::vector<std::string> focused_seats;
     bool x11_focused = false;
@@ -207,6 +208,7 @@ public:
     void set_dead();
     void frame_ready(int idx, unique_fd fd, std::shared_ptr<Renderer::Resources> resources);
     void stop_and_join();
+    void send_fps_limit();
 
     ~Client();
 
@@ -217,6 +219,7 @@ private:
     sd_bus_slot* resolution_slot = nullptr;
     sd_bus_slot* spdlog_slot = nullptr;
     sd_bus_slot* frame_slot = nullptr;
+    sd_bus_slot* fps_limit_slot = nullptr;
     sd_bus_slot* import_failed_slot = nullptr;
     std::mutex work_mtx;
     std::queue<std::packaged_task<void()>> work_q;

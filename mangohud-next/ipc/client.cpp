@@ -55,6 +55,17 @@ static OutputMode configured_output_mode(MangoHudServer* server)
     return OutputMode::App;
 }
 
+static double get_fps_limit(int32_t* fps_limits_index,std::vector<double> fps_limits_list, double fps_limit) {
+    int fps_limits_size = fps_limits_list.size();
+    if ( fps_limits_size == 0 )
+        return fps_limit;
+    if ( *fps_limits_index > fps_limits_size - 1 ) {
+        SPDLOG_ERROR("fps limits is too small for index: {}", *fps_limits_index);
+        *fps_limits_index = 0;
+    };
+    return fps_limits_list[*fps_limits_index];
+}
+
 Client::Client(pid_t pid_, IPCServer* ipc_, MangoHudServer* server_, sd_bus* bus_)
     : pid(pid_),
       ipc(ipc_),
@@ -437,7 +448,9 @@ void Client::send_dmabuf_ipc(const std::vector<BufferSet>& buffers, uint32_t wid
 }
 
 void Client::send_config() {
-    const double fps_limit = server->config->get<double>("fps_limit");
+    const double fps_limit = get_fps_limit(&fps_limits_index,
+            server->config->get<std::vector<double>>("fps_limits"),
+            server->config->get<double>("fps_limit"));
     auto self = self_weak.lock();
     if (!self)
         return;
@@ -717,4 +730,43 @@ int Client::on_import_failed(sd_bus_message* m, void* userdata, sd_bus_error*) {
     if (self->renderer)
         self->renderer->method_failed();
     return 0;
+}
+
+void Client::send_fps_limit() {
+    const double fps_limit = get_fps_limit(&fps_limits_index,
+            server->config->get<std::vector<double>>("fps_limits"),
+            server->config->get<double>("fps_limit"));
+    auto self = self_weak.lock();
+    if (!self)
+        return;
+
+    post([self, fps_limit]() {
+        sd_bus_message* msg = nullptr;
+
+        int r = sd_bus_message_new_signal(self->bus, &msg, kObjPath, kIface, "fps_limit");
+
+        if (r < 0) {
+            SPDLOG_DEBUG("failed to set signal {}", r);
+            return r;
+        }
+
+        r = sd_bus_message_append(msg, "d", fps_limit);
+        SPDLOG_DEBUG("sent fps_limit: {}", fps_limit);
+
+        if (r < 0) {
+            SPDLOG_DEBUG("failed to append to message {}", r);
+            sd_bus_message_unref(msg);
+            return r;
+        }
+
+        r = sd_bus_send(self->bus, msg, nullptr);
+        sd_bus_message_unref(msg);
+        if (r < 0) {
+            self->set_dead();
+            SPDLOG_DEBUG("failed to send message {}", r);
+            return r;
+        }
+        sd_bus_flush(self->bus);
+        return 0;
+    });
 }

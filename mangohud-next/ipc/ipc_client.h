@@ -174,6 +174,7 @@ private:
     sd_bus_slot* fence_slot = nullptr;
     sd_bus_slot* config_slot = nullptr;
     sd_bus_slot* frame_slot = nullptr;
+    sd_bus_slot* fps_limit_slot = nullptr;
     sd_bus_slot* incompatible_slot = nullptr;
     sd_bus_slot* disconnected_slot = nullptr;
     int socket_fd = -1;
@@ -191,6 +192,7 @@ private:
     static int on_dmabuf(sd_bus_message* m, void* userdata, sd_bus_error* ret_error);
     static int on_config(sd_bus_message* m, void* userdata, sd_bus_error* ret_error);
     static int on_frame(sd_bus_message* m, void* userdata, sd_bus_error*);
+    static int on_fps_limit(sd_bus_message* m, void* userdata, sd_bus_error*);
     static int on_incompatible(sd_bus_message* m, void* userdata, sd_bus_error*);
     static int on_bus_disconnected(sd_bus_message* m, void* userdata, sd_bus_error*);
     void bus_thread();
